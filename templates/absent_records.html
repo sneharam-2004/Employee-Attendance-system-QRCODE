@@ -1,0 +1,38 @@
+{% extends "_base.html" %}
+
+{% block title %}Absent Employees on {{ filter_date }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Absent Employees on {{ filter_date }}</h2>
+     <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+{% if records %}
+<div class="table-responsive">
+    <table class="table table-striped table-bordered table-hover">
+        <thead class="table-danger">
+            <tr>
+                <th>Employee ID</th>
+                <th>Employee Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            {# Sort by Employee ID #}
+            {% for record in records | sort(attribute='EmployeeID') %}
+            <tr>
+                <td>{{ record.EmployeeID }}</td>
+                <td>{{ record.EmployeeName }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p>Total Absent: {{ records|length }}</p>
+</div>
+{% else %}
+<div class="alert alert-info" role="alert">
+    No employees were marked absent on {{ filter_date }}. (This could mean all registered employees were present, or the employee list might be empty).
+</div>
+{% endif %}
+
+{% endblock %}

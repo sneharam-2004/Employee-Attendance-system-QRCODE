@@ -1,0 +1,182 @@
+{% extends "_base.html" %}
+
+{% block title %}Attendance Summary Chart{% endblock %}
+
+{% block head_extra %}
+<style>
+    .chart-container {
+        padding: 15px;
+        border: 1px solid #dee2e6;
+        border-radius: 0.25rem;
+        background-color: #fff;
+    }
+    .bar-label {
+        font-weight: 500;
+        margin-bottom: 5px;
+        display: block; /* Ensure label is on its own line */
+    }
+    .bar-wrapper {
+        background-color: #e9ecef; /* Light grey background for the track */
+        border-radius: 0.25rem;
+        overflow: hidden; /* Keep bar inside wrapper */
+        margin-bottom: 15px; /* Space between bars */
+        height: 25px; /* Fixed height for wrapper/track */
+    }
+    .bar {
+        height: 100%;
+        line-height: 25px; /* Center text vertically */
+        color: white;
+        text-align: center;
+        font-size: 0.85em;
+        white-space: nowrap;
+        transition: width 0.6s ease-in-out; /* Smooth animation */
+        border-radius: 0.25rem; /* Match wrapper */
+    }
+    .bar-present {
+        background-color: #198754; /* Bootstrap success green */
+    }
+    .bar-absent {
+        background-color: #dc3545; /* Bootstrap danger red */
+    }
+    .bar-value {
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Attendance Summary for {{ filter_date if filter_date else 'Selected Date' }}</h2>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card shadow-sm">
+             <div class="card-header">
+                <h5 class="card-title text-center mb-0">Summary Bar Chart</h5>
+            </div>
+            <div class="card-body">
+                {# Placeholder for the bar chart #}
+                <div id="bar-chart-container">
+                    <p class="text-center text-muted" id="loading-message">Loading summary data...</p>
+                    {# Bars will be inserted here by JavaScript #}
+                </div>
+                 <div id="total-info" class="text-center text-muted small mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const barChartContainer = document.getElementById('bar-chart-container');
+        const loadingMessage = document.getElementById('loading-message');
+        const totalInfo = document.getElementById('total-info');
+        const filterDate = "{{ filter_date }}"; // Get date from backend
+
+        // Check if date is available
+        if (!filterDate) {
+             loadingMessage.textContent = 'Error: Date parameter missing.';
+             loadingMessage.className = 'text-center text-danger';
+             console.error("Error: filter_date variable is empty in pie_chart.html");
+             return;
+        }
+
+        console.log("Requesting summary data for date:", filterDate);
+
+        // Fetch data from the backend endpoint
+        fetch(`/admin/chart_data?date=${filterDate}`)
+            .then(response => {
+                if (!response.ok) {
+                     return response.json().then(errData => { throw new Error(errData.error || `Server error! Status: ${response.status}`); })
+                                          .catch(() => { throw new Error(`Server error! Status: ${response.status}`); });
+                }
+                return response.json();
+             })
+            .then(data => {
+                console.log("Received summary data:", data);
+                loadingMessage.style.display = 'none'; // Hide loading message
+
+                // Handle errors reported by the backend JSON
+                if (data.error) {
+                     barChartContainer.innerHTML = `<p class="text-center text-danger">Error loading data: ${data.error}</p>`;
+                     console.error("Error from /admin/chart_data:", data.error);
+                     return;
+                 }
+
+                // Handle specific messages like "No employees found"
+                 if (data.message) {
+                     barChartContainer.innerHTML = `<p class="text-center text-warning">${data.message}</p>`;
+                     console.warn("Server message:", data.message);
+                     return;
+                 }
+
+                // Ensure data format is correct
+                 if (!data.labels || !data.data || data.labels.length < 2 || data.data.length < 2) {
+                    barChartContainer.innerHTML = '<p class="text-center text-danger">Error: Incomplete data received from server.</p>';
+                    console.error("Incomplete summary data received:", data);
+                    return;
+                 }
+
+                // Data is valid, build the bar chart
+                const presentCount = data.data[0];
+                const absentCount = data.data[1];
+                const totalRegistered = presentCount + absentCount;
+
+                // Prevent division by zero if total is 0
+                const presentPercent = totalRegistered > 0 ? (presentCount / totalRegistered * 100).toFixed(1) : 0;
+                const absentPercent = totalRegistered > 0 ? (absentCount / totalRegistered * 100).toFixed(1) : 0;
+
+                // Clear container before adding bars
+                barChartContainer.innerHTML = '';
+
+                // Create Present Bar
+                const presentDiv = document.createElement('div');
+                presentDiv.innerHTML = `
+                    <span class="bar-label">Present (<span class="bar-value">${presentCount}</span>)</span>
+                    <div class="bar-wrapper">
+                        <div class="bar bar-present" style="width: 0%;" data-value="${presentPercent}">
+                            ${presentPercent}%
+                        </div>
+                    </div>
+                `;
+                barChartContainer.appendChild(presentDiv);
+
+                 // Create Absent Bar
+                 const absentDiv = document.createElement('div');
+                 absentDiv.innerHTML = `
+                    <span class="bar-label">Absent (<span class="bar-value">${absentCount}</span>)</span>
+                    <div class="bar-wrapper">
+                        <div class="bar bar-absent" style="width: 0%;" data-value="${absentPercent}">
+                           ${absentPercent}%
+                        </div>
+                    </div>
+                `;
+                barChartContainer.appendChild(absentDiv);
+
+                // Show total registered info
+                totalInfo.textContent = `Total Registered Employees: ${totalRegistered}`;
+
+                // Animate the bars (slight delay for effect)
+                setTimeout(() => {
+                    const bars = barChartContainer.querySelectorAll('.bar');
+                    bars.forEach(bar => {
+                        bar.style.width = bar.dataset.value + '%';
+                    });
+                }, 100); // Delay animation slightly
+
+
+            })
+            .catch(error => {
+                // Handle network errors or errors thrown from .then blocks
+                loadingMessage.textContent = `Failed to load summary data: ${error.message}.`;
+                loadingMessage.className = 'text-center text-danger';
+                loadingMessage.style.display = 'block';
+                console.error('Fetch Error:', error.message);
+            });
+    }); // End DOMContentLoaded
+</script>
+{% endblock %}

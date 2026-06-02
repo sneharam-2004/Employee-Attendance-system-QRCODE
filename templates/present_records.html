@@ -1,0 +1,41 @@
+{% extends "_base.html" %}
+
+{% block title %}Present Employees on {{ filter_date }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Present Employees on {{ filter_date }}</h2>
+     <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+
+{% if records %}
+<div class="table-responsive">
+    <table class="table table-striped table-bordered table-hover">
+        <thead class="table-success">
+            <tr>
+                <th>Employee ID</th>
+                <th>Employee Name</th>
+                <th>Time Marked</th>
+            </tr>
+        </thead>
+        <tbody>
+            {# Sort by Time Marked #}
+            {% for record in records | sort(attribute='Timestamp') %}
+            <tr>
+                <td>{{ record.EmployeeID }}</td>
+                <td>{{ record.EmployeeName }}</td>
+                <td>{{ record.Timestamp.split(' ')[1] if ' ' in record.Timestamp else record.Timestamp }}</td> {# Extract time part safely #}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+     <p>Total Present: {{ records|length }}</p>
+</div>
+{% else %}
+<div class="alert alert-info" role="alert">
+    No employees marked present on {{ filter_date }}.
+</div>
+{% endif %}
+
+{% endblock %}

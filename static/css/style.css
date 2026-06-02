@@ -1,0 +1,107 @@
+/* Add padding to body top to prevent content from hiding behind fixed navbar */
+body {
+    padding-top: 70px; /* Adjust based on your navbar's height */
+    padding-bottom: 80px; /* Add padding at the bottom for the footer */
+    background-color: #f8f9fa; /* Light gray background */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* Ensure body takes at least full viewport height */
+}
+
+/* Make main content area grow to push footer down */
+.main-content {
+    flex: 1 0 auto; /* flex-grow, flex-shrink, flex-basis */
+}
+
+.navbar {
+    box-shadow: 0 2px 4px rgba(0,0,0,.1);
+}
+
+.card {
+    border: none; /* Remove default card border for cleaner look */
+    margin-bottom: 1.5rem;
+}
+
+.card-header {
+    font-weight: 500;
+}
+
+.table thead th {
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.05); /* Subtle hover effect */
+}
+
+/* Footer Styling */
+.footer {
+    background-color: #e9ecef; /* Slightly darker footer */
+    border-top: 1px solid #dee2e6;
+    /* Removed fixed-bottom - rely on flexbox body layout now */
+    width: 100%;
+    flex-shrink: 0; /* Prevent footer from shrinking */
+}
+
+
+/* Form styling */
+.form-label {
+    font-weight: 500;
+}
+
+/* Alert styling */
+.alert {
+    border-radius: 0.25rem;
+}
+
+/* Button styling */
+.btn {
+    border-radius: 0.25rem;
+    padding: 0.5rem 1rem;
+}
+
+.btn-lg {
+     padding: 0.75rem 1.5rem;
+     font-size: 1.1rem;
+}
+
+.btn-group .btn {
+    border-radius: 0; /* Makes buttons in group flush */
+}
+.btn-group .btn:first-child {
+    border-top-left-radius: 0.25rem;
+    border-bottom-left-radius: 0.25rem;
+}
+.btn-group .btn:last-child {
+    border-top-right-radius: 0.25rem;
+    border-bottom-right-radius: 0.25rem;
+}
+
+
+/* Specific page adjustments */
+#attendanceChart {
+    max-width: 100%;
+    /* Let Chart.js handle height based on container and maintainAspectRatio */
+    /* height: auto; remove fixed height */
+}
+
+/* Center align text helpers */
+.text-center {
+    text-align: center !important;
+}
+
+/* Margin bottom utilities */
+.mb-4 {
+    margin-bottom: 1.5rem !important;
+}
+
+/* Ensure cards in dashboard row have same height */
+.h-100 {
+    height: 100% !important;
+}
+
+/* QR Code Video Styling */
+#qr-video {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}

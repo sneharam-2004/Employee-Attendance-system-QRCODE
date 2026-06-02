@@ -1,0 +1,95 @@
+{% extends "_base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h1 class="mb-4 text-center">Admin Dashboard</h1>
+
+{# This row contains the cards for actions, NOT the summary table #}
+<div class="row g-3 justify-content-center mb-4">
+
+    {# Card 1: View Records #}
+    <div class="col-md-4">
+         <div class="card text-center h-100 shadow-sm">
+             <div class="card-body d-flex flex-column justify-content-between">
+                <h5 class="card-title">View Attendance Records</h5>
+                <form method="GET" action="{{ url_for('view_records') }}">
+                    <div class="mb-2">
+                         <label for="view_date" class="form-label small">Filter by Date (Optional)</label>
+                         <input type="date" id="view_date" name="date" class="form-control form-control-sm">
+                    </div>
+                    <button type="submit" class="btn btn-info w-100">View Records</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {# Card 2: View Present/Absent #}
+     <div class="col-md-4">
+         <div class="card text-center h-100 shadow-sm">
+             <div class="card-body d-flex flex-column justify-content-between">
+                <h5 class="card-title">View Present/Absent</h5>
+                <form id="presentAbsentForm" method="GET"> {# Method GET added for clarity #}
+                    <div class="mb-2">
+                         <label for="pa_date" class="form-label small">Select Date</label>
+                         <input type="date" id="pa_date" name="date" class="form-control form-control-sm" required>
+                     </div>
+                    <div class="btn-group w-100" role="group">
+                        <button type="button" onclick="submitForm('{{ url_for('present_records') }}')" class="btn btn-success">View Present</button>
+                        <button type="button" onclick="submitForm('{{ url_for('absent_records') }}')" class="btn btn-warning">View Absent</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {# Card 3: Generate Chart #}
+    <div class="col-md-4">
+         <div class="card text-center h-100 shadow-sm">
+             <div class="card-body d-flex flex-column justify-content-between">
+                 <h5 class="card-title">Generate Summary Chart</h5>
+                 <form method="GET" action="{{ url_for('generate_chart') }}">
+                     <div class="mb-2">
+                          <label for="chart_date" class="form-label small">Select Date</label>
+                          <input type="date" id="chart_date" name="date" class="form-control form-control-sm" required>
+                     </div>
+                     <button type="submit" class="btn btn-primary w-100">Generate Chart</button>
+                 </form>
+             </div>
+        </div>
+    </div>
+
+</div> {# End Row #}
+
+{# NO SUMMARY TABLE CODE IS PRESENT HERE #}
+
+{% endblock %}
+
+
+{% block scripts_extra %}
+<script>
+    function submitForm(actionUrl) {
+        const form = document.getElementById('presentAbsentForm');
+        const dateInput = document.getElementById('pa_date');
+        if (dateInput.value) {
+            form.action = actionUrl;
+            form.method = 'GET'; // Ensure method is set if needed
+            form.submit();
+        } else {
+            alert('Please select a date first.');
+            return false; // Prevent submission if date missing
+        }
+    }
+
+    // Optional: Set default date (currently commented out)
+    document.addEventListener('DOMContentLoaded', (event) => {
+        const today = new Date().toISOString().split('T')[0];
+        const dateInputs = document.querySelectorAll('input[type="date"]');
+        dateInputs.forEach(input => {
+            if (!input.value) {
+                // input.value = today; // Uncomment if you want today as default
+            }
+        });
+    });
+</script>
+{% endblock %}
